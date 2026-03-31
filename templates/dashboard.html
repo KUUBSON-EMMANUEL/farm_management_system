@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FMS - Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🌾</span>
+      <div>
+        <div class="brand-name">Ekow Farms</div>
+        <div class="brand-role">{{ role | upper }}</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-link active" onclick="showSection('dashboard')">Dashboard</a>
+      <a href="#produce"   class="nav-link" onclick="showSection('produce')">Produce</a>
+      <a href="#sales"     class="nav-link" onclick="showSection('sales')">Sales</a>
+      <a href="#expenses"  class="nav-link" onclick="showSection('expenses')">Expenses</a>
+      <a href="#customers" class="nav-link" onclick="showSection('customers')">Customers</a>
+      <a href="#reports"   class="nav-link" onclick="showSection('reports')">Reports</a>
+    </nav>
+   <div class="sidebar-footer">
+    <span>{{ user }}</span>
+    <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+        <a href="/change-password" class="change-pass-btn">Change Password</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboard" class="section active">
+      <h2 class="page-title">Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Sales</div>
+          <div class="stat-value blue">GHS {{ "%.2f"|format(total_sales) }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value amber">GHS {{ "%.2f"|format(total_expenses) }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value {{ 'green' if profit >= 0 else 'red' }}">GHS {{ "%.2f"|format(profit) }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Produce Items</div>
+          <div class="stat-value purple">{{ produce | length }} crops</div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Recent Produce</h3>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Crop</th><th>Quantity (kg)</th><th>Price/kg (GHS)</th><th>Harvest Date</th></tr></thead>
+        <tbody>
+        {% for p in produce %}
+<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.quantity }}</td><td>{{ p.price_per_kg }}</td><td>{{ p.harvest_date }}</td>
+<td><a href="/produce/delete/{{ p.id }}" class="btn-delete" onclick="return confirm('Delete this produce?')">Delete</a></td></tr>
+{% else %}
+<tr><td colspan="6" class="empty">No produce records yet.</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PRODUCE SECTION -->
+     <thead><tr><th>ID</th><th>Crop</th><th>Quantity (kg)</th><th>Price/kg (GHS)</th><th>Harvest Date</th><th>Action</th></tr></thead>
+    <section id="produce" class="section">
+      <h2 class="page-title">Produce Management</h2>
+      <div class="form-card">
+        <h3>Add New Produce</h3>
+        <form method="POST" action="/produce/add" class="grid-form">
+          <div class="form-group"><label>Produce ID</label><input name="id" placeholder="e.g. P001" required></div>
+          <div class="form-group"><label>Crop Name</label><input name="name" placeholder="e.g. Cabbage" required></div>
+          <div class="form-group"><label>Quantity (kg)</label><input name="quantity" type="number" step="0.1" required></div>
+          <div class="form-group"><label>Price per kg (GHS)</label><input name="price" type="number" step="0.01" required></div>
+          <div class="form-group"><label>Harvest Date</label><input name="date" type="date" required></div>
+          <div class="form-group form-submit"><button type="submit" class="btn-primary">Add Produce</button></div>
+        </form>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Crop</th><th>Quantity (kg)</th><th>Price/kg (GHS)</th><th>Harvest Date</th></tr></thead>
+        <tbody>
+         {% for p in produce %}
+<tr>
+  <td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.quantity }}</td>
+  <td>{{ p.price_per_kg }}</td><td>{{ p.harvest_date }}</td>
+  <td>
+    <a href="/produce/edit/{{ p.id }}" class="btn-edit">Edit</a>
+    <a href="/produce/delete/{{ p.id }}" class="btn-delete" onclick="return confirm('Delete this produce?')">Delete</a>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty">No produce records yet.</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SALES SECTION -->
+    <section id="sales" class="section">
+      <h2 class="page-title">Sales</h2>
+      <div class="form-card">
+        <h3>Record a Sale</h3>
+        <form method="POST" action="/sales/add" class="grid-form">
+          <div class="form-group"><label>Sale ID</label><input name="sale_id" placeholder="e.g. S001" required></div>
+          <div class="form-group"><label>Produce ID</label><input name="produce_id" placeholder="e.g. P001" required></div>
+          <div class="form-group"><label>Customer Name</label><input name="customer" required></div>
+          <div class="form-group"><label>Quantity (kg)</label><input name="quantity" type="number" step="0.1" required></div>
+          <div class="form-group form-submit"><button type="submit" class="btn-primary">Record Sale</button></div>
+        </form>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Produce</th><th>Customer</th><th>Qty</th><th>Total (GHS)</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for s in sales %}
+          <tr><td>{{ s.id }}</td><td>{{ s.produce_name }}</td><td>{{ s.customer_name }}</td><td>{{ s.quantity_sold }}</td><td>{{ "%.2f"|format(s.total) }}</td><td>{{ s.date }}</td></tr>
+          {% else %}
+          <tr><td colspan="6" class="empty">No sales records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- EXPENSES SECTION -->
+    <section id="expenses" class="section">
+      <h2 class="page-title">Expenses</h2>
+      <div class="form-card">
+        <h3>Record an Expense</h3>
+        <form method="POST" action="/expenses/add" class="grid-form">
+          <div class="form-group"><label>Expense ID</label><input name="id" placeholder="e.g. E001" required></div>
+          <div class="form-group"><label>Category</label><input name="category" placeholder="e.g. Seeds, Labour" required></div>
+          <div class="form-group"><label>Description</label><input name="description" required></div>
+          <div class="form-group"><label>Amount (GHS)</label><input name="amount" type="number" step="0.01" required></div>
+          <div class="form-group form-submit"><button type="submit" class="btn-primary">Add Expense</button></div>
+        </form>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Amount (GHS)</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for e in expenses %}
+<tr>
+  <td>{{ e.id }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td>
+  <td>{{ "%.2f"|format(e.amount) }}</td><td>{{ e.date }}</td>
+  <td>
+    <a href="/expenses/edit/{{ e.id }}" class="btn-edit">Edit</a>
+    <a href="/expenses/delete/{{ e.id }}" class="btn-delete" onclick="return confirm('Delete this expense?')">Delete</a>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty">No expense records yet.</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- CUSTOMERS SECTION -->
+    <section id="customers" class="section">
+      <h2 class="page-title">Customers</h2>
+      <div class="form-card">
+        <h3>Add Customer</h3>
+        <form method="POST" action="/customers/add" class="grid-form">
+          <div class="form-group"><label>Customer ID</label><input name="id" placeholder="e.g. C001" required></div>
+          <div class="form-group"><label>Full Name</label><input name="name" required></div>
+          <div class="form-group"><label>Phone</label><input name="phone" required></div>
+          <div class="form-group"><label>Location</label><input name="location" required></div>
+          <div class="form-group form-submit"><button type="submit" class="btn-primary">Add Customer</button></div>
+        </form>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Location</th></tr></thead>
+        <tbody>
+      {% for c in customers %}
+<tr>
+  <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.phone }}</td><td>{{ c.location }}</td>
+  <td>
+    <a href="/customers/edit/{{ c.id }}" class="btn-edit">Edit</a>
+    <a href="/customers/delete/{{ c.id }}" class="btn-delete" onclick="return confirm('Delete this customer?')">Delete</a>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="empty">No customers yet.</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- REPORTS SECTION -->
+    <section id="reports" class="section">
+      <h2 class="page-title">Reports & Profit/Loss</h2>
+      <div class="report-cards">
+        <div class="report-card">
+          <div class="report-label">Total Sales Revenue</div>
+          <div class="report-value blue">GHS {{ "%.2f"|format(total_sales) }}</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Total Expenses</div>
+          <div class="report-value amber">GHS {{ "%.2f"|format(total_expenses) }}</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Net {{ 'Profit' if profit >= 0 else 'Loss' }}</div>
+          <div class="report-value {{ 'green' if profit >= 0 else 'red' }}">GHS {{ "%.2f"|format(profit) }}</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

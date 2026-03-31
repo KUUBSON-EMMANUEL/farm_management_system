@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Produce</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+  <div class="login-card" style="max-width:520px;">
+    <h2 style="margin-bottom:20px; color:#1a2b4a;">✏️ Edit Produce</h2>
+
+    <form method="POST" class="grid-form" style="grid-template-columns:1fr 1fr;">
+      <div class="form-group">
+        <label>Produce ID</label>
+        <input type="text" value="{{ produce.id }}" disabled style="background:#f0f0f0;">
+      </div>
+      <div class="form-group">
+        <label>Crop Name</label>
+        <input type="text" name="name" value="{{ produce.name }}" required>
+      </div>
+      <div class="form-group">
+        <label>Quantity (kg)</label>
+        <input type="number" name="quantity" step="0.1" value="{{ produce.quantity }}" required>
+      </div>
+      <div class="form-group">
+        <label>Price per kg (GHS)</label>
+        <input type="number" name="price" step="0.01" value="{{ produce.price_per_kg }}" required>
+      </div>
+      <div class="form-group">
+        <label>Harvest Date</label>
+        <input type="date" name="date" value="{{ produce.harvest_date }}" required>
+      </div>
+      <div class="form-group" style="display:flex; align-items:flex-end; gap:10px;">
+        <button type="submit" class="btn-primary">Save Changes</button>
+        <a href="/dashboard" class="btn-cancel">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
